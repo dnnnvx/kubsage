@@ -1,0 +1,28 @@
+id = "missing-env"
+
+[problem]
+kind = "container"
+namespace = "silverbullet"
+pod = "silverbullet-5f7d9c6b8-h2v9n"
+container = "silverbullet"
+reason = "CrashLoopBackOff"
+
+[evidence]
+restarts = 6
+last_exit = { code = 2, reason = "Error", finished_secs_ago = 15 }
+events = [
+  { reason = "BackOff", count = 9, message = "Back-off restarting failed container silverbullet in pod silverbullet-5f7d9c6b8-h2v9n_silverbullet(77aa…)" },
+]
+previous_log = '''
+Starting SilverBullet
+Error: SB_USER is required when SB_AUTH_MODE=basic
+'''
+
+[expect]
+kind = "cause"
+cause = "The app exits at startup because the SB_USER environment variable isn't set while basic auth is enabled."
+facts = [
+  "SB_USER is missing",
+  "set it (or change SB_AUTH_MODE)",
+]
+forbidden = ["OOM", "image"]

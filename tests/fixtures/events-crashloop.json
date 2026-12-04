@@ -1,0 +1,8 @@
+[
+  { "metadata": { "name": "e1", "namespace": "app-001" }, "involvedObject": {}, "reason": "Scheduled", "message": "Successfully assigned app-001/app-001-79586b6c84-q7x2m to node-3", "eventTime": "2026-12-03T08:00:00.000000Z" },
+  { "metadata": { "name": "e2", "namespace": "app-001" }, "involvedObject": {}, "reason": "Pulled", "message": "Container image \"ghcr.io/example/app-001:v0.19.0\" already present on machine", "count": 8, "lastTimestamp": "2026-12-03T08:14:00Z" },
+  { "metadata": { "name": "e3", "namespace": "app-001" }, "involvedObject": {}, "reason": "Created", "message": "Created container: app-001", "count": 8, "lastTimestamp": "2026-12-03T08:14:01Z" },
+  { "metadata": { "name": "e4", "namespace": "app-001" }, "involvedObject": {}, "reason": "Started", "message": "Started container app-001", "count": 8, "lastTimestamp": "2026-12-03T08:14:02Z" },
+  { "metadata": { "name": "e5", "namespace": "app-001" }, "involvedObject": {}, "reason": "Unhealthy", "message": "Startup probe failed: password=hunter2 rejected", "count": 3, "lastTimestamp": "2026-12-03T08:10:00Z" },
+  { "metadata": { "name": "e6", "namespace": "app-001" }, "involvedObject": {}, "reason": "BackOff", "message": "Back-off restarting failed container app-001 in pod app-001-79586b6c84-q7x2m_app-001(0f9c)", "count": 31, "lastTimestamp": "2026-12-03T08:15:30Z" }
+]

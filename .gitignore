@@ -1,0 +1,8 @@
+/target
+/models
+/eval/results
+
+# Temporary noted and todos
+/*.md
+!README.md
+

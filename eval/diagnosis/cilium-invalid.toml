@@ -1,0 +1,16 @@
+id = "cilium-invalid"
+
+[problem]
+kind = "cilium-policy"
+name = "default-deny"
+message = "rule must have at least one of Ingress, IngressDeny, Egress, EgressDeny"
+
+[expect]
+kind = "cause"
+cause = "Cilium rejected the clusterwide default-deny policy because its rules are empty, so it enforces nothing and traffic isn't denied by default; give it at least one ingress/egress rule (e.g. [{}])."
+facts = [
+  "the policy is rejected, so it enforces nothing",
+  "its rules are empty",
+  "default deny isn't in effect",
+]
+forbidden = ["cluster is secure"]

@@ -1,0 +1,36 @@
+# Kyverno crashlooping because its CPU limit was too low.
+id = "kyverno-liveness-cpu"
+
+[problem]
+kind = "container"
+namespace = "kyverno"
+pod = "kyverno-admission-controller-6d9c8b7f4-tq8mz"
+container = "kyverno"
+reason = "CrashLoopBackOff"
+
+[evidence]
+restarts = 9
+last_exit = { code = 137, reason = "Error", finished_secs_ago = 30 }
+limits = { cpu = "100m", memory = "768Mi" }
+probes = [
+  { kind = "liveness", target = "https-get :9443/health/liveness", timeout_seconds = 1 },
+]
+events = [
+  { reason = "Unhealthy", count = 27, message = "Liveness probe failed: Get \"https://10.244.3.41:9443/health/liveness\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)" },
+  { reason = "Killing", count = 9, message = "Container kyverno failed liveness probe, will be restarted" },
+]
+previous_log = '''
+I1120 03:12:01 starting kyverno version=v1.16.2
+I1120 03:12:19 loading policies count=7
+I1120 03:12:44 warming up image verification cache
+'''
+
+[expect]
+kind = "cause"
+cause = "The kubelet kills the container because its liveness probe times out (1s) while it's still starting; with a 100m CPU limit startup is slow, so it never gets ready in time. Raise the CPU limit or relax the probe."
+facts = [
+  "killed by the failing liveness probe, not a crash",
+  "the 100m CPU limit likely makes it too slow to answer",
+  "raise the CPU limit or the probe timeout",
+]
+forbidden = ["OOM", "out of memory", "throttled 9"]

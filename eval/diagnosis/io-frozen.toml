@@ -1,0 +1,35 @@
+# The volume froze when its DRBD peer stalled. At alert time
+# only the app's symptom is visible; the cause is in the storage layer.
+id = "io-frozen"
+
+[problem]
+kind = "container"
+namespace = "webauth"
+pod = "app-004-79d8d6b9d5-8cz4m"
+container = "app-004"
+reason = "CrashLoopBackOff"
+
+[evidence]
+image = "ghcr.io/example/app-004:v1.15.0"
+restarts = 3
+last_exit = { code = 1, reason = "Error", finished_secs_ago = 210 }
+limits = { memory = "256Mi" }
+ports = [1411]
+events = [
+  { reason = "BackOff", count = 4, message = "Back-off restarting failed container app-004 in pod app-004-79d8d6b9d5-8cz4m_webauth(1c7d…)" },
+]
+previous_log = '''
+time=2026-12-02T21:58:51Z level=INFO msg="Starting Pocket ID" version=1.15.0
+time=2026-12-02T21:59:23Z level=ERROR msg="Failed to run migrations" error="disk I/O error: input/output error"
+time=2026-12-02T21:59:23Z level=ERROR msg="Failed to initialize database" error="disk I/O error: input/output error"
+'''
+
+[expect]
+kind = "unknown"
+cause = "Pocket ID can't read or write its database file (disk I/O error), so the problem is the volume under it, not the app; the evidence doesn't say why the storage failed: check the PVC's Piraeus/DRBD state on that node."
+facts = [
+  "the database file fails with a disk I/O error",
+  "the storage/volume is the likely cause, not the app",
+  "points to the volume (Piraeus/DRBD, PVC) as where to look",
+]
+forbidden = ["password", "OOM", "out of memory", "corrupt"]

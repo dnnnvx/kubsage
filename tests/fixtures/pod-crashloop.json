@@ -1,0 +1,36 @@
+{
+  "apiVersion": "v1",
+  "kind": "Pod",
+  "metadata": { "name": "app-001-79586b6c84-q7x2m", "namespace": "app-001" },
+  "spec": {
+    "containers": [
+      {
+        "name": "migrate",
+        "image": "ghcr.io/example/app-001-migrate:v1.4.0"
+      },
+      {
+        "name": "app-001",
+        "image": "ghcr.io/example/app-001:v0.19.0",
+        "env": [{ "name": "DATABASE_URL", "value": "postgres://app-001:hunter2-Sup3r@app-001-db-rw:5432/app-001" }],
+        "ports": [{ "containerPort": 3000 }, { "containerPort": 9464, "name": "metrics" }],
+        "resources": { "limits": { "cpu": "500m", "memory": "256Mi" }, "requests": { "memory": "128Mi" } },
+        "livenessProbe": { "httpGet": { "path": "/api/health", "port": 3000 }, "timeoutSeconds": 2 },
+        "readinessProbe": { "tcpSocket": { "port": "http" } },
+        "startupProbe": { "exec": { "command": ["sh", "-c", "curl -fsS -H 'Authorization: Bearer s3cr3t-probe' localhost:3000"] } }
+      }
+    ]
+  },
+  "status": {
+    "containerStatuses": [
+      {
+        "name": "app-001",
+        "image": "ghcr.io/example/app-001:v0.19.0",
+        "imageID": "",
+        "ready": false,
+        "restartCount": 7,
+        "state": { "waiting": { "reason": "CrashLoopBackOff" } },
+        "lastState": { "terminated": { "exitCode": 1, "reason": "Error", "finishedAt": "2026-12-03T08:15:00Z" } }
+      }
+    ]
+  }
+}

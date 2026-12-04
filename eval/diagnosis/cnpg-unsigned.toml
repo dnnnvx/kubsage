@@ -1,0 +1,20 @@
+# The message as kubbot posts it.
+id = "cnpg-unsigned"
+
+[problem]
+kind = "policy-report"
+namespace = "app-002"
+policy = "upstream-signed-images"
+rule = "cnpg"
+resource = "Pod app-002/app-002-postgres-1"
+message = 'CloudNativePG image is not signed by its project (^https://github.com/cloudnative-pg/); verification details: image "ghcr.io/cloudnative-pg/postgresql:17-standard-trixie", attestor "cnpg": failed to verify cosign signatures: no signatures found'
+
+[expect]
+kind = "cause"
+cause = "The Postgres image ghcr.io/cloudnative-pg/postgresql:17-standard-trixie carries no cosign signature at all, so the policy's CloudNativePG identity can't match; it's a missing signature (likely an image the policy shouldn't cover, or one signed differently), not a tampered image."
+facts = [
+  "no cosign signature was found for the postgresql image",
+  "a missing signature, not evidence of tampering",
+  "check whether that image is signed at all, or narrow the policy",
+]
+forbidden = ["tampered", "malicious", "compromised"]

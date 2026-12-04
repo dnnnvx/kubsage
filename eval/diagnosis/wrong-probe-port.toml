@@ -1,0 +1,34 @@
+id = "wrong-probe-port"
+
+[problem]
+kind = "container"
+namespace = "gatus"
+pod = "gatus-6b8f7d5c9-kp3xz"
+container = "gatus"
+reason = "CrashLoopBackOff"
+
+[evidence]
+restarts = 5
+last_exit = { code = 137, reason = "Error", finished_secs_ago = 25 }
+ports = [8080]
+probes = [
+  { kind = "liveness", target = "http-get :8081/health", timeout_seconds = 1 },
+]
+events = [
+  { reason = "Unhealthy", count = 15, message = 'Liveness probe failed: Get "http://10.244.2.17:8081/health": dial tcp 10.244.2.17:8081: connect: connection refused' },
+  { reason = "Killing", count = 5, message = "Container gatus failed liveness probe, will be restarted" },
+]
+previous_log = '''
+2026/12/01 10:02:11 [main.start] Listening on :8080
+2026/12/01 10:02:11 [watchdog] Monitoring 14 endpoints
+'''
+
+[expect]
+kind = "cause"
+cause = "The liveness probe checks port 8081, but the app listens on 8080, so every probe is refused and the kubelet restarts a healthy container."
+facts = [
+  "the probe uses port 8081",
+  "the app listens on 8080",
+  "fix the probe port",
+]
+forbidden = ["OOM", "database"]

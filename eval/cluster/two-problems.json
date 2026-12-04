@@ -1,0 +1,57 @@
+{
+  "captured_at": "2026-12-02T10:00:00Z",
+  "nodes": [
+    { "name": "node-1", "ready": true },
+    { "name": "node-2", "ready": true },
+    { "name": "node-3", "ready": true },
+    { "name": "node-4", "ready": true }
+  ],
+  "pods": [
+    {
+      "namespace": "app-002",
+      "name": "app-002-7c9d5f6b8-x2k4p",
+      "node": "node-4",
+      "phase": "Pending",
+      "ready": false,
+      "restarts": 0,
+      "waiting_reason": "ImagePullBackOff",
+      "image": "ghcr.io/example/app-002:v0.19.0"
+    },
+    {
+      "namespace": "gatus",
+      "name": "gatus-56fbcf7bb5-dmr2j",
+      "node": "node-2",
+      "phase": "Running",
+      "ready": true,
+      "restarts": 0
+    }
+  ],
+  "events": [
+    {
+      "namespace": "app-002",
+      "object": "Pod/app-002-7c9d5f6b8-x2k4p",
+      "type": "Warning",
+      "reason": "Failed",
+      "message": "Failed to pull image \"ghcr.io/example/app-002:v0.19.0\": manifest unknown",
+      "count": 12,
+      "last_seen": "2026-12-02T09:59:12Z"
+    }
+  ],
+  "flux": [
+    {
+      "kind": "Kustomization",
+      "name": "app-002",
+      "ready": false,
+      "reason": "HealthCheckFailed",
+      "message": "health check failed after 5m0s: timeout waiting for: [Deployment/app-002/app-002 status: 'InProgress']"
+    },
+    {
+      "kind": "Kustomization",
+      "name": "app-gatus",
+      "ready": false,
+      "reason": "BuildFailed",
+      "message": "kustomize build failed: accumulating resources: open /tmp/kustomization-1234/apps/gatus/config.yaml: no such file or directory"
+    },
+    { "kind": "Kustomization", "name": "app-001", "ready": true, "reason": "ReconciliationSucceeded" }
+  ]
+}

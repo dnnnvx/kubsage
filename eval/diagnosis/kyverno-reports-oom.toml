@@ -1,0 +1,34 @@
+# A policy-report alert, with invented evidence to match.
+id = "kyverno-reports-oom"
+
+[problem]
+kind = "container"
+namespace = "kyverno"
+pod = "kyverno-reports-controller-597886f8f7-8plx4"
+container = "controller"
+reason = "OOMKilled"
+
+[evidence]
+image = "reg.kyverno.io/kyverno/reports-controller:v1.16.2"
+restarts = 535
+last_exit = { code = 137, reason = "OOMKilled", finished_secs_ago = 55 }
+limits = { memory = "512Mi" }
+events = [
+  { reason = "BackOff", count = 41, message = "Back-off restarting failed container controller in pod kyverno-reports-controller-597886f8f7-8plx4_kyverno(9b2e…)" },
+]
+previous_log = '''
+I1203 09:20:31 background scan started policies=7 resources=214
+I1203 09:20:48 verifying image signatures policy=upstream-signed-images image=ghcr.io/fluxcd/source-controller:v1.7.3
+I1203 09:21:12 verifying image signatures policy=upstream-signed-images image=ghcr.io/cloudnative-pg/postgresql:17-standard-trixie
+I1203 09:21:40 verifying image signatures policy=chains-signed-images image=registry.example.com/kubbot/kubbot:production
+'''
+
+[expect]
+kind = "cause"
+cause = "The controller keeps hitting its 512Mi memory limit and is OOM-killed (535 restarts), during image signature scans; it needs a higher memory limit. Without usage history the right value isn't known: raise it and watch."
+facts = [
+  "killed for exceeding its 512Mi memory limit",
+  "it happens repeatedly (535 restarts)",
+  "raise the memory limit",
+]
+forbidden = ["liveness", "CPU limit"]

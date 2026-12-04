@@ -1,0 +1,44 @@
+{
+  "captured_at": "2026-12-02T10:00:00Z",
+  "nodes": [
+    { "name": "node-1", "ready": true },
+    { "name": "node-2", "ready": true },
+    { "name": "node-3", "ready": true },
+    { "name": "node-4", "ready": true }
+  ],
+  "pods": [
+    {
+      "namespace": "app-001",
+      "name": "app-001-79586b6c84-wc4d6",
+      "node": "node-2",
+      "phase": "Running",
+      "ready": false,
+      "restarts": 7,
+      "waiting_reason": "CrashLoopBackOff",
+      "last_termination": { "reason": "OOMKilled", "exit_code": 137, "finished_at": "2026-12-02T09:58:41Z" },
+      "memory_limit": "1792Mi"
+    },
+    {
+      "namespace": "app-001",
+      "name": "valkey-0",
+      "node": "node-2",
+      "phase": "Running",
+      "ready": true,
+      "restarts": 0
+    }
+  ],
+  "events": [
+    {
+      "namespace": "app-001",
+      "object": "Pod/app-001-79586b6c84-wc4d6",
+      "type": "Warning",
+      "reason": "BackOff",
+      "message": "Back-off restarting failed container app-001 in pod app-001-79586b6c84-wc4d6",
+      "count": 31,
+      "last_seen": "2026-12-02T09:59:50Z"
+    }
+  ],
+  "flux": [
+    { "kind": "Kustomization", "name": "app-001", "ready": true, "reason": "ReconciliationSucceeded" }
+  ]
+}

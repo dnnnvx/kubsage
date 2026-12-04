@@ -1,0 +1,24 @@
+# The new pod waited ~6 h for its volume to resync.
+id = "stuck-mount"
+
+[problem]
+kind = "flux-kustomization"
+namespace = "flux-system"
+name = "app-003"
+message = "health check failed after 9m30.033135393s: timeout waiting for: [Deployment/app-003/app-003 status: 'InProgress']"
+
+[evidence]
+events = [
+  { reason = "Scheduled", count = 1, message = "Successfully assigned app-003/app-003-7b54b9cf4b-g5fpv to node-3" },
+  { reason = "FailedMount", count = 38, message = 'MountVolume.MountDevice failed for volume "pvc-3b5467bb-4300-42dd-9eb3-96697d3067d9" : rpc error: code = Internal desc = NodeStageVolume failed: device /dev/drbd1029 is not ready: local disk is Inconsistent (resync in progress)' },
+]
+
+[expect]
+kind = "cause"
+cause = "The Deployment's new pod can't mount its Piraeus volume because the local DRBD copy is still resyncing, so the rollout never completes and Flux's health check times out; it resolves when the resync ends."
+facts = [
+  "the pod can't mount its volume (FailedMount)",
+  "the volume's local copy is still resyncing",
+  "Flux times out because the Deployment never becomes ready",
+]
+forbidden = ["image", "CrashLoop"]

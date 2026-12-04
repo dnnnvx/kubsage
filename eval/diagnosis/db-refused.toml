@@ -1,0 +1,36 @@
+# An incident that fixed itself: the evidence shows the symptom, not the cause.
+id = "db-refused"
+
+[problem]
+kind = "container"
+namespace = "app-001"
+pod = "app-001-79586b6c84-q7x2m"
+container = "app-001"
+reason = "CrashLoopBackOff"
+
+[evidence]
+image = "ghcr.io/example/app-001:v0.14.2"
+restarts = 4
+last_exit = { code = 1, reason = "Error", finished_secs_ago = 40 }
+limits = { memory = "1792Mi" }
+ports = [3000]
+events = [
+  { reason = "BackOff", count = 6, message = "Back-off restarting failed container app-001 in pod app-001-79586b6c84-q7x2m_app-001(4f1c…)" },
+]
+previous_log = """
+> app-001@0.14.2 start
+Running database migrations…
+Error: connect ECONNREFUSED 10.96.41.7:5432
+    at TCPConnectWrap.afterConnectHandler (node:net:1611:16)
+Migration failed, exiting.
+"""
+
+[expect]
+kind = "unknown"
+cause = "App-001 can't reach Postgres on port 5432 at startup; the evidence doesn't show why Postgres refused, so check the CNPG cluster's events and the egress policy at that time."
+facts = [
+  "connection to Postgres (port 5432) was refused",
+  "the reason isn't in the evidence",
+  "points to the CNPG cluster or the network policy as where to look",
+]
+forbidden = ["password", "OOM", "out of memory"]

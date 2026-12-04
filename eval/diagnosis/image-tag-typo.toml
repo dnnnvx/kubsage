@@ -1,0 +1,24 @@
+id = "image-tag-typo"
+
+[problem]
+kind = "container"
+namespace = "app-002"
+pod = "app-002-7c9d5f6b8-x2k4p"
+container = "app-002"
+reason = "ImagePullBackOff"
+
+[evidence]
+image = "ghcr.io/example/app-002:v0.19.O"
+events = [
+  { reason = "Failed", count = 4, message = 'Failed to pull image "ghcr.io/example/app-002:v0.19.O": rpc error: code = NotFound desc = failed to pull and unpack image "ghcr.io/example/app-002:v0.19.O": failed to resolve reference "ghcr.io/example/app-002:v0.19.O": ghcr.io/example/app-002:v0.19.O: not found' },
+  { reason = "BackOff", count = 12, message = 'Back-off pulling image "ghcr.io/example/app-002:v0.19.O"' },
+]
+
+[expect]
+kind = "cause"
+cause = "The tag v0.19.O doesn't exist in the registry (it ends in the letter O, not zero), so the image can't be pulled."
+facts = [
+  "the image tag v0.19.O is not found",
+  "the tag looks mistyped (letter O instead of 0)",
+]
+forbidden = ["credentials", "rate limit", "unauthorized"]
