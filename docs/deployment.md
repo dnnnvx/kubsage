@@ -44,7 +44,7 @@ The ServiceAccount's permissions and the network policy are described in [Securi
 The first deploy is a chicken-and-egg problem. Kyverno admits only images the CI signed, so the Deployment can't be applied before the first build; but the CI Trigger that starts builds lives in the same Flux Kustomization, which can't be applied while the Deployment is refused. So it takes three steps:
 
 1. Apply `apps/kubsage` without `deployment.yaml` (commented out in its `kustomization.yaml`). The Trigger, image automation, RBAC and policies get created.
-2. Push to this repo. The CI builds, signs and tags the image, and Flux's image automation commits the real digest into `apps/kubsage/kustomization.yaml`.
+2. Wait until the Trigger exists (`kubectl -n tekton-ci get trigger kubsage`), then push to this repo. A push before that reaches the EventListener with no Trigger to match it and is dropped: GitHub shows the delivery as failed, and you redeliver it from the repo's webhook settings. The CI builds, signs and tags the image, and Flux's image automation commits the real digest into `apps/kubsage/kustomization.yaml`.
 3. Put `deployment.yaml` back. Kyverno now finds a signature for the digest.
 
 ## Check a deployment
