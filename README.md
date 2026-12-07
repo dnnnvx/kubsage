@@ -1,6 +1,6 @@
 # kubsage
 
-An SRE colleague for the homelab: when an alert fires, kubsage collects the evidence (the pod's status, its recent events, the previous container's log), and a small language model running in the cluster explains in two or three sentences what broke, the likely cause, and what to check next, citing that evidence. [kubbot](https://github.com/dnnnvx/kubbot) says *when* something breaks; kubsage says *why*. It also answers questions about the homelab's documentation.
+An SRE colleague for the homelab: when someone sends `!debug` in an alert's thread, kubsage collects the evidence (the pod's status, its recent events, the previous container's log), and a small language model running in the cluster explains in two or three sentences what broke, the likely cause, and what to check next, citing that evidence. [kubbot](https://github.com/dnnnvx/kubbot) says *when* something breaks; kubsage says *why*, on demand rather than on every alert, so repeats during the night don't keep the model busy. It also answers questions about the homelab's documentation (`!ask`).
 
 Everything stays inside the cluster: the model runs on llama-server next to it, and no alert, log or question leaves the network.
 

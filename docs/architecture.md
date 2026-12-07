@@ -10,7 +10,7 @@ A language model is good at reading text it has never seen and putting it into w
 
 ```mermaid
 flowchart LR
-  A[kubbot: alert] -->|POST /diagnose| Q[queue]
+  A[kubbot: !debug on an alert] -->|POST /diagnose| Q[queue]
   Q --> C[collect: pod, events, previous log]
   C --> E[evidence: trim, redact, notes]
   E --> P[prompt: numbered blocks]
