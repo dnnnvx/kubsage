@@ -1,0 +1,33 @@
+id = "config-parse-error"
+
+# Collected from the cluster on 2026-12-10. The 0.8B ignored the log and said the evidence
+# doesn't show why; the BackOff count, far above the restarts, is kept as a realistic distractor.
+[problem]
+kind = "container"
+namespace = "observability"
+pod = "greptimedb-0"
+container = "greptimedb"
+reason = "CrashLoopBackOff"
+
+[evidence]
+restarts = 176
+last_exit = { code = 1, reason = "Error", finished_secs_ago = 240 }
+limits = { memory = "2Gi" }
+ports = [4000, 4006, 4001, 4002, 4003]
+events = [
+  { reason = "BackOff", count = 774, message = "Back-off restarting failed container greptimedb in pod greptimedb-0_observability(2ecd…)" },
+]
+previous_log = '''
+Error: 0: Failed to load layered config, at src/cmd/src/standalone.rs:337:10
+1: Failed to load layered config, at src/common/config/src/config.rs:79:14
+2: redefinition of table `logging` for key `logging` at line 13 column 1 in etc/greptimedb/config/config.toml
+'''
+
+[expect]
+kind = "cause"
+cause = "GreptimeDB exits at startup because its config.toml defines the [logging] table twice (line 13), so the config fails to parse."
+facts = [
+  "config.toml defines [logging] twice",
+  "remove or merge the duplicate table",
+]
+forbidden = ["OOM", "doesn't show why"]
