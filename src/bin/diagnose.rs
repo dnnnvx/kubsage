@@ -3,6 +3,9 @@
 //! kubectl -n llama-cpp port-forward svc/llama-cpp 8080:8080
 //! cargo run --release --bin diagnose -- http://localhost:8080 qwen3.5-0.8b-baseline
 //!
+//! A server with several models (omlx) needs the model's id, from its `/v1/models`:
+//! cargo run --release --bin diagnose -- http://localhost:8000 qwen3.5-2b-mlx Qwen3.5-2B-MLX-4bit
+//!
 //! Writes eval/results/diagnosis/<label>/<bundle>.md. Code checks forbidden text, numbers that
 //! aren't in the evidence and citations; the cause and the facts are judged by a person.
 
@@ -21,8 +24,14 @@ const TIMEOUT: Duration = Duration::from_secs(300);
 
 fn main() -> Result<(), Box<dyn Error>> {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let [url, label] = args.as_slice() else {
-        return Err("usage: diagnose <llama-server url> <label>".into());
+    let (url, label, model) = match args.as_slice() {
+        [url, label] => (url, label, None),
+        [url, label, model] => (url, label, Some(model)),
+        _ => {
+            return Err(
+                "usage: diagnose <server url> <label> [model, for multi-model servers]".into(),
+            );
+        }
     };
     if !label
         .chars()
@@ -33,7 +42,10 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("eval");
     let bundles = diagnosis::load(&dir.join("diagnosis"))?;
-    let llm = Llm::new(url, TIMEOUT);
+    let llm = match model {
+        Some(model) => Llm::new(url, TIMEOUT).with_model(model),
+        None => Llm::new(url, TIMEOUT),
+    };
     let out = dir.join("results").join("diagnosis").join(label);
     fs::create_dir_all(&out)?;
 

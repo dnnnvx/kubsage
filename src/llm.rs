@@ -15,6 +15,7 @@ pub const MAX_ANSWER_TOKENS: usize = 300;
 pub struct Llm {
     base: String,
     agent: ureq::Agent,
+    model: Option<String>,
 }
 
 #[derive(Debug)]
@@ -28,6 +29,9 @@ pub struct Answer {
 
 #[derive(Serialize)]
 struct Request<'a> {
+    /// llama-server serves one model and ignores this; multi-model servers (omlx) require it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    model: Option<&'a str>,
     messages: &'a [Message],
     max_tokens: usize,
     /// Greedy decoding: the same prompt gives the same answer, so eval runs compare.
@@ -77,7 +81,14 @@ impl Llm {
         Self {
             base: base.trim_end_matches('/').to_owned(),
             agent,
+            model: None,
         }
+    }
+
+    #[must_use]
+    pub fn with_model(mut self, model: &str) -> Self {
+        self.model = Some(model.to_owned());
+        self
     }
 
     /// The prompt for `question`, dropping the lowest-ranked sources until the prompt and the
@@ -98,6 +109,7 @@ impl Llm {
 
     pub fn complete(&self, messages: &[Message]) -> Result<Answer, ureq::Error> {
         let request = Request {
+            model: self.model.as_deref(),
             messages,
             max_tokens: MAX_ANSWER_TOKENS,
             temperature: 0.0,

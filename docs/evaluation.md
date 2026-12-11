@@ -31,10 +31,10 @@ cargo test                                                # case files are well-
 cargo run --release --bin eval -- keyword                 # retrieval only: are the right pages found?
 cargo run --release --bin eval -- hybrid models/potion-base-8M
 cargo run --release --bin answer -- http://localhost:8080 <label> hybrid models/potion-base-8M  # docs answers
-cargo run --release --bin diagnose -- http://localhost:8080 <label>  # diagnoses
+cargo run --release --bin diagnose -- http://localhost:8080 <label> [model]  # diagnoses
 ```
 
-The model runs need llama-server (for example through a port-forward). Answers are written to `eval/results/<label>/`, one file per case, which is git-ignored: they're regenerated for each model and prompt.
+The model runs need llama-server (for example through a port-forward). The diagnosis run also works with other OpenAI-compatible servers, such as omlx on a Mac; a server that hosts several models needs the model's id (from its `/v1/models`) as the last argument. An MLX 4-bit model is quantized differently from the cluster's GGUF, so confirm a close result with the GGUF before switching. Answers are written to `eval/results/<label>/`, one file per case, which is git-ignored: they're regenerated for each model and prompt.
 
 ## Method
 
