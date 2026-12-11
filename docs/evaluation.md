@@ -44,7 +44,7 @@ The model runs need llama-server (for example through a port-forward). The diagn
 
 ## Lessons from a small model
 
-These came from running the diagnosis set on a 0.8-billion-parameter model, chosen because it fits comfortably on the cluster's CPUs.
+These came from running the diagnosis set on a 0.8-billion-parameter model, the first one deployed because it fits comfortably on the cluster's CPUs.
 
 - **Code moves the score, wording doesn't.** Adding notes (general facts like "137 is SIGKILL") fixed more answers than any rewording of the prompt. Rephrasing the same rules changed which answers were wrong, not how many.
 - **Templates get copied.** Given an example sentence shape like `<what is broken> [n]. <cause> [n].`, the model returned the template itself, placeholders included.
@@ -53,4 +53,17 @@ These came from running the diagnosis set on a 0.8-billion-parameter model, chos
 - **What evidence can't show, no model can say.** When the cause is outside the pod (a storage layer that froze, a database that recovered by itself), the best possible answer is "the evidence doesn't show why, look at X". The prompt asks for exactly that, and the eval rewards it.
 - **The docs set is now too easy for search**: with seven short invented pages, keyword and hybrid search both find every source. It still measures answers; telling search modes apart would need more pages on similar topics.
 
-The next step these point to is a larger model on the same sets, compared on quality, memory and speed.
+## 0.8B vs 2B
+
+On 2026-12-11 the same 13 diagnosis cases ran on Qwen3.5 0.8B and 2B (both Q4_K_M, llama-server on a NUC with 2 threads). Causes were judged by hand:
+
+| | 0.8B | 2B |
+|---|---|---|
+| Correct / partly right / wrong | 9 / 3 / 1 | 9 / 4 / 0 |
+| Wrongly says "doesn't show why" or "check the logs" | 4 | 0 |
+| Time per case | 10–22 s | 20–39 s |
+| Memory after the run | not measured | ~1 GiB |
+
+Both find the cause about as often. The 2B was chosen for how it says it: it doesn't claim the evidence is silent when the log states the cause, doesn't pad, and makes no wrong guess like the 0.8B's "memory limit" for a disk I/O error. The price is twice the latency.
+
+The same models in MLX 4-bit on a Mac scored differently from their GGUF builds (the 0.8B: 7 correct instead of 9), so a run on another quantization is a hint, not a result.
